@@ -1,0 +1,40 @@
+﻿<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<h1>WebVPN SPA Test</h1>
+<pre id="result">Loading...</pre>
+<script>
+window._RUMP_ENCODED1 = "LjExOS4xMTkuMTE5LjQ2LjEwNi4xMDUuMTA5LjEwNS4xMDkuMTAxLjEwMC4xMDUuOTcuNDYuOTkuMTEw";
+window._RUMP_ENCODED2 = "LjEwNC4xMTYuMTE2LjExMi4xMTU";
+window._RUMP_BASE = "/webvpn/LjExOS4xMTkuMTE5LjQ2LjEwNi4xMDUuMTA5LjEwNS4xMDkuMTAxLjEwMC4xMDUuOTcuNDYuOTkuMTEw/LjEwNC4xMTYuMTE2LjExMi4xMTU";
+window._RUMP_WEB_HOST = "www.jimimedia.cn";
+window._RUMP_WEB_SCHEME = "https";
+window._RUMP_MODE = 2;
+</script>
+<script src="/index.js?version=250505"></script>
+<script>
+setTimeout(function() {
+  var origPathname = Object.getOwnPropertyDescriptor(Location.prototype, 'pathname');
+  var r = [];
+  r.push('URL: ' + location.href);
+  r.push('pathname: ' + location.pathname);
+  r.push('Expected stripped: /test.html');
+  r.push('WEBVPN_BASE: ' + (window._RUMP_BASE || 'N/A'));
+  r.push('');
+  r.push('Override active: ' + (location.pathname !== location.href.match('/webvpn/[^/]+/[^/]+(/.*)')[1]));
+  
+  // Also test with a simulated SPA path
+  var testPaths = ['/test.html', '/materials/cc1a052b-90db-49dc-bbc9-c530ad30a225'];
+  testPaths.forEach(function(tp) {
+    r.push('');
+    r.push('--- Setting pathname = ' + tp + ' ---');
+    var before = location.href;
+    // Don't actually navigate, just test toWebVpnUrl
+  });
+  
+  document.getElementById('result').textContent = r.join('\n');
+}, 100);
+</script>
+</body>
+</html>

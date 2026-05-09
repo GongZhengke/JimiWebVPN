@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>管理控制台</title>
+<style>
+:root {
+    --font-sans: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI',
+        'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Noto Sans Mono SC', ui-monospace, SFMono-Regular, Menlo, Monaco,
+        Consolas, monospace;
+    --td-font-family: var(--font-sans);
+    --td-font-family-medium: var(--font-sans);
+    --bg: #f3f5f9;
+    --panel: #ffffff;
+    --line: #e7ebf3;
+    --text: #1f2737;
+    --text2: #5e6b85;
+    --primary: #0052d9;
+    --primary2: #0052d9;
+    --danger: #d54941;
+    --ok: #2ba471;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    color: rgba(0, 0, 0, 0.88);
+    font-feature-settings: 'kern' 1, 'liga' 1;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+    min-height:100vh;
+    color:var(--text);
+    font-family: var(--font-sans);
+    background: linear-gradient(180deg, #f7f8fb, #f1f3f7);
+}
+html, body {
+    scrollbar-width: thin;
+    scrollbar-color: #c2cee4 #eef1f7;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track {
+    background: #eef1f7;
+    border-left: 1px solid #e3e8f2;
+}
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #c8d3e7, #b5c4de);
+    border-radius: 8px;
+    border: 2px solid #eef1f7;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #b5c4de, #9fb1d2);
+}
+button { font: inherit; }
+a { color: inherit; text-decoration: none; }
+
+.topbar {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 24px;
+    position: sticky; top: 0; z-index: 30;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(8px);
+}
+.logo { font-size:18px; font-weight:740; }
+.nav { display:flex; gap:10px; }
+.nav a {
+    border: 1px solid var(--line);
+    color: var(--text2);
+    border-radius: 8px;
+    padding: 7px 12px;
+    transition: .2s ease;
+    background: #fff;
+}
+.nav a:hover { color: var(--text); border-color: #b9c8e6; }
+
+.main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.metric {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    padding: 12px;
+}
+.metric .k { color: var(--text2); font-size: 12px; }
+.metric .v { display: block; font-size: 23px; margin-top: 6px; font-weight: 740; }
+
+.tabs { display:flex; gap:8px; margin: 12px 0 14px; }
+.tab-btn {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text2);
+    padding: 7px 12px;
+    cursor: pointer;
+}
+.tab-btn.active {
+    color: var(--primary);
+    border-color: #b7cdf8;
+    background: #f2f7ff;
+    font-weight: 600;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 12px;
+}
+.card h3 { font-size: 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+.form-grid {
+    display:grid;
+    grid-template-columns: 1.1fr 1.3fr 120px 150px 90px auto;
+    gap:8px;
+}
+input, select {
+    width:100%;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--text);
+    border-radius: 8px;
+    padding: 10px 12px;
+    outline: none;
+}
+input::placeholder { color: #8a96ad; }
+input:focus, select:focus { border-color: #b7cdf8; }
+.row-gap { margin-top: 8px; }
+
+.btn {
+    border:none; border-radius:8px;
+    cursor:pointer;
+    padding:10px 14px;
+    font-weight:600;
+}
+.btn-primary {
+    color: #fff;
+    background: var(--primary);
+}
+.btn-sm {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--text2);
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 5px 10px;
+}
+.btn-danger {
+    border: 1px solid #f1c4c2;
+    color: var(--danger);
+    background: #fff5f5;
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 5px 10px;
+}
+
+.item-list { display:flex; flex-direction:column; gap:8px; }
+.item-row {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 8px;
+    padding: 12px;
+    display:grid;
+    grid-template-columns: 42px 1fr auto;
+    gap: 10px;
+    align-items: center;
+}
+.order {
+    width:42px; height:42px; border-radius:10px;
+    border: 1px solid var(--line);
+    display: grid; place-items: center;
+    color: var(--text2); font-weight: 700;
+}
+.name-row { display:flex; align-items:center; gap:8px; font-size: 15px; font-weight: 700; }
+.icon-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid #dbe4f3;
+}
+.icon-fallback {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--primary);
+    background: #eaf2ff;
+}
+.sub-row {
+    margin-top: 4px;
+    color: var(--text2);
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.actions { display:flex; gap:6px; }
+.empty-hint { text-align:center; color: var(--text2); padding: 28px 8px; border:1px dashed #cfd8e8; border-radius: 10px; background: #f9fbff; }
+
+.toast {
+    position: fixed;
+    top: 74px; left: 50%; transform: translateX(-50%);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #2f3b52;
+    color: #fff;
+    font-size: 13px;
+    padding: 10px 16px;
+    opacity: 0; visibility: hidden; transition: .2s ease;
+}
+.toast.show { opacity: 1; visibility: visible; }
+.toast.ok { color: var(--ok); }
+.toast.err { color: var(--danger); border-color: #f2c4c4; background: #fff5f5; }
+
+.modal-wrap {
+    display:none; position: fixed; inset: 0;
+    background: rgba(28, 39, 62, 0.25);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+}
+.modal-wrap.show { display:flex; }
+.modal {
+    width: min(540px, 92vw);
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    padding: 18px;
+}
+.modal h3 { margin-bottom: 12px; }
+.modal .modal-grid { display: grid; gap: 8px; }
+.modal .actions { margin-top: 12px; justify-content: end; }
+.confirm-mask {
+    display:none; position: fixed; inset: 0;
+    background: rgba(28, 39, 62, 0.25);
+    z-index: 120;
+    align-items: center;
+    justify-content: center;
+}
+.confirm-mask.show { display:flex; }
+.confirm-dialog {
+    width: min(420px, 92vw);
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    padding: 18px;
+}
+.confirm-title { margin-bottom: 8px; font-size: 16px; font-weight: 600; }
+.confirm-text { margin-bottom: 14px; color: var(--text2); font-size: 14px; line-height: 1.6; }
+.confirm-actions { display:flex; justify-content:flex-end; gap:8px; }
+@media (max-width:980px) {
+    .form-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width:720px) {
+    .main { padding: 16px 12px 36px; }
+    .topbar { padding: 12px 14px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .item-row { grid-template-columns: 1fr; }
+    .actions { justify-content: end; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="logo">WebVPN 管理控制台</div>
+    <div class="nav">
+        <a href="/dashboard">返回导航</a>
+        <a href="#" id="logoutLink">退出</a>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="main">
+    <div class="metrics">
+        <div class="metric"><span class="k">应用总数</span><span class="v" id="appMetric">0</span></div>
+        <div class="metric"><span class="k">分类总数</span><span class="v" id="catMetric">0</span></div>
+        <div class="metric"><span class="k">未分类应用</span><span class="v" id="uncatMetric">0</span></div>
+    </div>
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="apps" onclick="switchTab('apps')">应用管理</button>
+        <button class="tab-btn" data-tab="cats" onclick="switchTab('cats')">分类管理</button>
+    </div>
+
+    <div id="tab-apps">
+        <div class="card">
+            <h3>添加应用</h3>
+            <div class="form-grid">
+                <input type="text" id="appName" placeholder="应用名称*" maxlength="50"/>
+                <input type="url" id="appUrl" placeholder="网址* https://..."/>
+                <input type="text" id="appIcon" placeholder="图标地址（https:// 或 /path）"/>
+                <select id="appCat"><option value="">未分类</option></select>
+                <input type="number" id="appSort" placeholder="排序" value="99" min="1"/>
+                <button class="btn btn-primary" onclick="addApp()">创建</button>
+            </div>
+            <div class="row-gap"><input type="text" id="appDesc" placeholder="描述（可选）"/></div>
+        </div>
+
+        <div class="card">
+            <h3>应用列表（<span id="appCount">0</span>）</h3>
+            <div class="item-list" id="appList"><div class="empty-hint">暂无应用</div></div>
+        </div>
+    </div>
+
+    <div id="tab-cats" style="display:none">
+        <div class="card">
+            <h3>添加分类</h3>
+            <div class="form-grid" style="grid-template-columns: 1fr 160px 120px auto;">
+                <input type="text" id="catName" placeholder="分类名称*"/>
+                <input type="text" id="catIcon" placeholder="图标地址（https:// 或 /path）"/>
+                <input type="number" id="catSort" placeholder="排序" value="99" min="1"/>
+                <button class="btn btn-primary" onclick="addCat()">创建</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>分类列表（<span id="catCount">0</span>）</h3>
+            <div class="item-list" id="catList"><div class="empty-hint">暂无分类</div></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-wrap" id="modalWrap">
+    <div class="modal">
+        <h3 id="modalTitle">编辑</h3>
+        <div class="modal-grid" id="modalFields"></div>
+        <div class="actions">
+            <button class="btn-sm" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="submitModal()">保存</button>
+        </div>
+    </div>
+</div>
+<div class="confirm-mask" id="confirmMask">
+    <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="confirm-title" id="confirmTitle">确认操作</div>
+        <div class="confirm-text" id="confirmText">是否继续？</div>
+        <div class="confirm-actions">
+            <button class="btn-sm" id="confirmCancelBtn" type="button">取消</button>
+            <button class="btn btn-primary" id="confirmOkBtn" type="button">确定</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let data = { categories: [], apps: [] };
+let editing = null;
+let confirmResolver = null;
+
+async function init() {
+    await reloadData();
+    renderAll();
+}
+
+async function reloadData() {
+    try {
+        data = await (await fetch('/api/apps')).json();
+        data.categories.sort((a,b) => (a.sort || 99) - (b.sort || 99));
+        data.apps.sort((a,b) => (a.sort || 99) - (b.sort || 99));
+    } catch(e) {
+        showToast('数据加载失败: ' + e.message, 'err');
+    }
+}
+
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function hasEmoji(text) { return /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/u.test(String(text || '')); }
+function normalizeIcon(icon) {
+    const v = String(icon || '').trim();
+    if (!v) return '';
+    if (hasEmoji(v)) return null;
+    return v;
+}
+function iconInline(icon, fallback) {
+    const normalized = normalizeIcon(icon);
+    if (!normalized) return `<span class="icon-fallback">${esc((fallback || 'AP').slice(0,2).toUpperCase())}</span>`;
+    return `<img class="icon-thumb" src="${esc(normalized)}" alt="${esc(fallback)}" onerror="this.outerHTML='<span class=&quot;icon-fallback&quot;>${esc((fallback || 'AP').slice(0,2).toUpperCase())}</span>'">`;
+}
+function showConfirm(options) {
+    return new Promise((resolve) => {
+        confirmResolver = resolve;
+        document.getElementById('confirmTitle').textContent = options.title || '确认操作';
+        document.getElementById('confirmText').textContent = options.text || '是否继续？';
+        document.getElementById('confirmMask').classList.add('show');
+    });
+}
+function closeConfirm(accepted) {
+    document.getElementById('confirmMask').classList.remove('show');
+    if (confirmResolver) confirmResolver(accepted);
+    confirmResolver = null;
+}
+
+function renderAll() {
+    document.getElementById('appMetric').textContent = String(data.apps.length);
+    document.getElementById('catMetric').textContent = String(data.categories.length);
+    document.getElementById('uncatMetric').textContent = String(data.apps.filter(a => !a.categoryId).length);
+
+    let s = '<option value="">未分类</option>';
+    data.categories.forEach(c => s += `<option value="${c.id}">${esc(c.name)}</option>`);
+    document.getElementById('appCat').innerHTML = s;
+    document.getElementById('appCount').textContent = data.apps.length;
+
+    let ah = '';
+    data.apps.forEach((a,i) => {
+        const cat = data.categories.find(c => c.id === a.categoryId);
+        ah += `<div class="item-row">
+            <div class="order">${i+1}</div>
+            <div class="info">
+                <div class="name-row">${iconInline(a.icon, a.name)} ${esc(a.name)}</div>
+                <div class="sub-row">${esc(a.url)}</div>
+                <div class="sub-row">${cat ? esc(cat.name) : '未分类'} ${a.desc ? ' · ' + esc(a.desc) : ''}</div>
+            </div>
+            <span class="actions">
+                <button class="btn-sm" onclick="editApp('${a.id}')">编辑</button>
+                <button class="btn-danger" onclick="delApp('${a.id}')">删除</button>
+            </span>
+        </div>`;
+    });
+    document.getElementById('appList').innerHTML = ah || '<div class="empty-hint">暂无应用</div>';
+
+    // Cat tab
+    document.getElementById('catCount').textContent = data.categories.length;
+    let ch = '';
+    data.categories.forEach((c,i) => {
+        const count = data.apps.filter(a => a.categoryId === c.id).length;
+        ch += `<div class="item-row">
+            <div class="order">${i+1}</div>
+            <div class="info">
+                <div class="name-row">${iconInline(c.icon, c.name)} ${esc(c.name)}</div>
+                <div class="sub-row">排序 ${c.sort || 99} · ${count} 个应用</div>
+            </div>
+            <span class="actions">
+                <button class="btn-sm" onclick="editCat('${c.id}')">编辑</button>
+                <button class="btn-danger" onclick="delCat('${c.id}')">删除</button>
+            </span>
+        </div>`;
+    });
+    document.getElementById('catList').innerHTML = ch || '<div class="empty-hint">暂无分类</div>';
+}
+
+async function save() {
+    try {
+        await fetch('/api/apps', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+        showToast('✅ 保存成功', 'ok');
+    } catch(e) { showToast('保存失败: '+e.message, 'err'); }
+}
+
+// ── App CRUD ──
+async function addApp() {
+    const name = document.getElementById('appName').value.trim();
+    const url = document.getElementById('appUrl').value.trim();
+    const icon = normalizeIcon(document.getElementById('appIcon').value);
+    if (!name || !url) return showToast('名称和网址必填', 'err');
+    if (icon === null) return showToast('图标不允许使用 emoji，请使用图片地址', 'err');
+    try {
+        const r = await fetch('/api/app', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({
+                name, url,
+                icon,
+                categoryId: document.getElementById('appCat').value,
+                sort: parseInt(document.getElementById('appSort').value) || 99,
+                desc: document.getElementById('appDesc').value.trim()
+            })
+        });
+        const d = await r.json();
+        if (d.success) {
+            await reloadData();
+            renderAll();
+            document.getElementById('appName').value = '';
+            document.getElementById('appUrl').value = '';
+            showToast('✅ 添加成功', 'ok');
+        } else { showToast(d.error, 'err'); }
+    } catch(e) { showToast('请求失败: '+e.message, 'err'); }
+}
+
+function editApp(id) {
+    const a = data.apps.find(x => x.id === id);
+    if (!a) return;
+    editing = { type: 'app', id };
+    document.getElementById('modalTitle').textContent = '编辑应用';
+    document.getElementById('modalFields').innerHTML = `
+        <input id="mAppName" value="${esc(a.name)}" placeholder="应用名称"/>
+        <input id="mAppUrl" value="${esc(a.url)}" placeholder="应用地址"/>
+        <input id="mAppIcon" value="${esc(a.icon || '')}" placeholder="图标地址（https:// 或 /path）"/>
+        <select id="mAppCat">${['<option value="">未分类</option>', ...data.categories.map(c => `<option value="${c.id}" ${c.id === a.categoryId ? 'selected' : ''}>${esc(c.name)}</option>`)].join('')}</select>
+        <input id="mAppSort" type="number" value="${Number(a.sort || 99)}" min="1"/>
+        <input id="mAppDesc" value="${esc(a.desc || '')}" placeholder="描述"/>
+    `;
+    openModal();
+}
+
+async function delApp(id) {
+    const ok = await showConfirm({ title: '确认删除应用', text: '删除后不可恢复，是否继续？' });
+    if (!ok) return;
+    await fetch('/api/app/' + id, { method: 'DELETE' });
+    await reloadData();
+    renderAll();
+    showToast('已删除', 'ok');
+}
+
+// ── Cat CRUD ──
+async function addCat() {
+    const name = document.getElementById('catName').value.trim();
+    const icon = normalizeIcon(document.getElementById('catIcon').value);
+    if (!name) return showToast('名称必填', 'err');
+    if (icon === null) return showToast('图标不允许使用 emoji，请使用图片地址', 'err');
+    try {
+        const r = await fetch('/api/category', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({
+                name,
+                icon,
+                sort: parseInt(document.getElementById('catSort').value) || 99
+            })
+        });
+        const d = await r.json();
+        if (d.success) {
+            await reloadData();
+            renderAll();
+            document.getElementById('catName').value = '';
+            showToast('✅ 添加成功', 'ok');
+        } else { showToast(d.error, 'err'); }
+    } catch(e) { showToast('请求失败: '+e.message, 'err'); }
+}
+
+function editCat(id) {
+    const c = data.categories.find(x => x.id === id);
+    if (!c) return;
+    editing = { type: 'cat', id };
+    document.getElementById('modalTitle').textContent = '编辑分类';
+    document.getElementById('modalFields').innerHTML = `
+        <input id="mCatName" value="${esc(c.name)}" placeholder="分类名称"/>
+        <input id="mCatIcon" value="${esc(c.icon || '')}" placeholder="图标地址（https:// 或 /path）"/>
+        <input id="mCatSort" type="number" value="${Number(c.sort || 99)}" min="1"/>
+    `;
+    openModal();
+}
+
+async function delCat(id) {
+    const ok = await showConfirm({ title: '确认删除分类', text: '删除分类后，其下应用会变成未分类，是否继续？' });
+    if (!ok) return;
+    await fetch('/api/category/' + id, { method: 'DELETE' });
+    await reloadData();
+    renderAll();
+    showToast('已删除', 'ok');
+}
+
+function switchTab(t) {
+    document.getElementById('tab-apps').style.display = t === 'apps' ? '' : 'none';
+    document.getElementById('tab-cats').style.display = t === 'cats' ? '' : 'none';
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === t);
+    });
+}
+
+function openModal() {
+    document.getElementById('modalWrap').classList.add('show');
+}
+function closeModal() {
+    editing = null;
+    document.getElementById('modalWrap').classList.remove('show');
+}
+
+async function submitModal() {
+    if (!editing) return;
+    try {
+        if (editing.type === 'app') {
+            const icon = normalizeIcon(document.getElementById('mAppIcon').value);
+            if (icon === null) { showToast('图标不允许使用 emoji，请使用图片地址', 'err'); return; }
+            const payload = {
+                name: document.getElementById('mAppName').value.trim(),
+                url: document.getElementById('mAppUrl').value.trim(),
+                icon,
+                categoryId: document.getElementById('mAppCat').value,
+                sort: parseInt(document.getElementById('mAppSort').value, 10) || 99,
+                desc: document.getElementById('mAppDesc').value.trim()
+            };
+            if (!payload.name || !payload.url) { showToast('名称和网址必填', 'err'); return; }
+            const resp = await fetch('/api/app/' + editing.id, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const ret = await resp.json();
+            if (!ret.success) throw new Error(ret.error || '保存失败');
+        } else if (editing.type === 'cat') {
+            const icon = normalizeIcon(document.getElementById('mCatIcon').value);
+            if (icon === null) { showToast('图标不允许使用 emoji，请使用图片地址', 'err'); return; }
+            const payload = {
+                name: document.getElementById('mCatName').value.trim(),
+                icon,
+                sort: parseInt(document.getElementById('mCatSort').value, 10) || 99
+            };
+            if (!payload.name) { showToast('分类名称必填', 'err'); return; }
+            const resp = await fetch('/api/category/' + editing.id, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const ret = await resp.json();
+            if (!ret.success) throw new Error(ret.error || '保存失败');
+        }
+        closeModal();
+        await reloadData();
+        renderAll();
+        showToast('更新成功', 'ok');
+    } catch (e) {
+        showToast(e.message, 'err');
+    }
+}
+
+function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = 'toast ' + (type||'ok') + ' show';
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+document.getElementById('modalWrap').addEventListener('click', (e) => {
+    if (e.target.id === 'modalWrap') closeModal();
+});
+document.getElementById('logoutLink').addEventListener('click', async (e) => {
+    e.preventDefault();
+    const ok = await showConfirm({ title: '确认退出', text: '退出后需要重新进行 CAS 登录，是否继续？' });
+    if (ok) location.href = '/logout';
+});
+document.getElementById('confirmCancelBtn').addEventListener('click', () => closeConfirm(false));
+document.getElementById('confirmOkBtn').addEventListener('click', () => closeConfirm(true));
+document.getElementById('confirmMask').addEventListener('click', (e) => {
+    if (e.target.id === 'confirmMask') closeConfirm(false);
+});
+
+init();
+</script>
+
+</body>
+</html>

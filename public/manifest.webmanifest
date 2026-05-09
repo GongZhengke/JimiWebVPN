@@ -1,0 +1,18 @@
+{
+  "name": "叽咪资源访问控制系统",
+  "short_name": "WebVPN",
+  "description": "WebVPN 应用导航门户",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fb",
+  "theme_color": "#0052d9",
+  "icons": [
+    {
+      "src": "/icon128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

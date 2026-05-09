@@ -1,0 +1,10 @@
+{
+  "categories": [
+    {"id": "cat_1", "name": "内部办公", "icon": "🏢", "sort": 1},
+    {"id": "cat_2", "name": "常用工具", "icon": "🔧", "sort": 2},
+    {"id": "cat_3", "name": "开发资源", "icon": "💻", "sort": 3}
+  ],
+  "apps": [
+   {"id": "app_3", "name": "叽咪制片厂", "url": "https://www.jimimedia.cn", "icon": "🎬", "categoryId": "cat_1", "sort": 3, "desc": "内容管理平台"},
+  ]
+}
